@@ -1,0 +1,14 @@
+{
+    "name": "mills-automotive",
+    "private": true,
+    "type": "module",
+    "scripts": {
+        "start": "vite",
+        "build": "vite build",
+        "preview": "vite preview",
+        "test": "node --test"
+    },
+    "devDependencies": {
+        "vite": "^8.4.0"
+    }
+}
