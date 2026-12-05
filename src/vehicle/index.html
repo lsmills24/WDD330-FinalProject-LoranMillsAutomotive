@@ -5,13 +5,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Mills Automotive</title>
     <link rel="stylesheet" href="/css/style.css">
-    <script type="module" src="/js/main.js"></script>
+    <script type="module" src="/js/vehicle.js"></script>
 </head>
 <body>
     <header id="main-header"></header>
 
-    <main class="divider">
-        <h1>Mills Automotive</h1>
+    <main class="vehicle-detail">
+        <p id="vehicle-status" role="status" aria-live="polite">Loading vehicle details...</p>
+        <article id="vehicle-detail-content" hidden></article>
     </main>
 
     <footer id="main-footer"></footer>

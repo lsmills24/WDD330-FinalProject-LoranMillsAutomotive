@@ -3,15 +3,36 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Mills Automotive</title>
+    <title>Mills Automotive | Home</title>
     <link rel="stylesheet" href="/css/style.css">
     <script type="module" src="/js/main.js"></script>
 </head>
 <body>
     <header id="main-header"></header>
 
-    <main class="divider">
-        <h1>Mills Automotive</h1>
+    <main class="home-page">
+        <section class="home-intro" aria-labelledby="home-title">
+            <h1 id="home-title">Discover vehicles worth remembering</h1>
+            <p>Welcome to Mills Automotive! We are your trusted source for automotive information and services. Explore our website to browse vehicles by make, model, or year, perform VIN lookups, and submit inquiries. Our team is dedicated to providing you with the best automotive experience possible.</p>
+            <a class="home-intro__vin-link" href="/vin/index.html">VIN Lookup</a>
+        </section>
+
+        <section class="home-popular" aria-labelledby="popular-title">
+            <h2 id="popular-title">Popular Vehicles</h2>
+            <p id="popular-vehicles-status" role="status" aria-live="polite">Popular vehicle listings will appear here later</p>
+            <ul id="popular-vehicles" class="home-popular__list" aria-label="Popular vehicles"></ul>
+        </section>
+
+        <section class="home-browse" aria-labelledby="browse-title">
+            <h2 id="browse-title">Browse Vehicles</h2>
+            <nav aria-label="Browse vehicles by category">
+                <ul class="home-browse__list">
+                    <li><a href="/cat/make.html">Browse by Make</a></li>
+                    <li><a href="/cat/model.html">Browse by Model</a></li>
+                    <li><a href="/cat/year.html">Browse by Year</a></li>
+                </ul>
+            </nav>
+        </section>
     </main>
 
     <footer id="main-footer"></footer>
