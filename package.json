@@ -6,7 +6,8 @@
         "start": "vite",
         "build": "vite build",
         "preview": "vite preview",
-        "test": "node --test"
+        "test": "node --test",
+        "api": "node --env-file=src/.env server.js"
     },
     "devDependencies": {
         "vite": "^8.4.0"

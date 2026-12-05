@@ -1,0 +1,67 @@
+import { createServer } from "node:http";
+
+const port = 3001;
+const allowedParams = ["year", "make", "model", "limit", "offset"];
+
+function sendJson(response, status, data) {
+    response.writeHead(status, { "content-type": "application/json; charset=utf-8", });
+    response.end(JSON.stringify(data));
+}
+
+const server = createServer(async (request, response) => {
+    const requestUrl = new URL(request.url ?? "/", "http://localhost");
+    const isSearchRequest = requestUrl.pathname === "/api/vehicles";
+    const isMakesRequest = requestUrl.pathname === "/api/makes";
+    const vehicleMatch = requestUrl.pathname.match(
+        /^\/api\/vehicles\/([a-zA-Z0-9_-]+)$/,
+    );
+
+    if (request.method !== "GET" || (!isSearchRequest && !isMakesRequest && !vehicleMatch)) {
+        sendJson(response, 404, { error: "Not found" });
+        return;
+    }
+
+    const apiName = isMakesRequest ? "CarSpecsAPI" : "CarVector API";
+    const apiBase = isMakesRequest ? process.env.CARSPECS_API_BASE_URL :process.env.CARVECTOR_API_BASE_URL;
+    const apiKey = isMakesRequest ? process.env.CARSPECS_API_KEY : process.env.CARVECTOR_API_KEY;
+
+    if (!apiBase || !apiKey) {
+        sendJson(response, 500, { error: `Missing ${apiName} configuration` });
+        return;
+    }
+
+    try {
+        const upstreamPath = isMakesRequest
+            ? "/cars/makes"
+            : vehicleMatch
+            ? `/vehicles/${encodeURIComponent(vehicleMatch[1])}`
+            : "/vehicles";
+        const upstreamUrl = new URL(
+            `${apiBase.replace(/\/+$/, "")}${upstreamPath}`,
+        );
+
+        if (isSearchRequest) {
+            for (const param of allowedParams) {
+                const value = requestUrl.searchParams.get(param);
+                if (value) {
+                    upstreamUrl.searchParams.set(param, value);
+                }
+            }
+        }
+
+        const headers = isMakesRequest
+            ? { "X-Api-Key": apiKey }
+            : { Authorization: `Bearer ${apiKey}` };
+        const upstreamResponse = await fetch(upstreamUrl, { headers });
+
+        response.writeHead(upstreamResponse.status, { "content-type": upstreamResponse.headers.get("content-type") ?? "application/json; charset=utf-8", });
+        response.end(await upstreamResponse.text());
+    } catch (error) {
+        console.error(`${apiName} proxy request failed:`, error);
+        sendJson(response, 502, { error: `Unable to reach ${apiName}` });
+    }
+});
+
+server.listen(port, () => {
+    console.log(`Server is running on http://localhost:${port}`);
+});
