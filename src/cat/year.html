@@ -10,8 +10,25 @@
 <body>
     <header id="main-header"></header>
 
-    <main class="divider">
-        <h1>Mills Automotive</h1>
+    <main class="vehicle-browser" data-browser-type="year">
+        <section class="vehicle-browser__intro">
+            <h1>Browse Vehicles by Year</h1>
+            <p>Enter a model year to find matching vehicles.</p>
+        </section>
+
+        <form id="year-filter-form" class="vehicle-filter">
+            <label for="year-input">Model year</label>
+            <input id="year-input" name="year" type="number" min="1886" step="1" placeholder="For example, 2024" required>
+
+            <button id="year-search-button" type="submit">Find vehicles</button>
+        </form>
+
+        <p id="vehicle-browser-status" role="status" aria-live="polite"></p>
+
+        <section id="vehicle-results-section" class="vehicle-browser__results" aria-labelledby="vehicle-results-title" hidden>
+            <h2 id="vehicle-results-title">Matching Vehicles</h2>
+            <ul id="vehicle-results" class="vehicle-results__list"></ul>
+        </section>
     </main>
 
     <footer id="main-footer"></footer>

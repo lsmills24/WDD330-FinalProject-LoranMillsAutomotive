@@ -15,6 +15,9 @@ const server = createServer(async (request, response) => {
     const vehicleMatch = requestUrl.pathname.match(
         /^\/api\/vehicles\/([a-zA-Z0-9_-]+)$/,
     );
+    const modelsMatch = requestUrl.pathname.match(
+        /^\/api\/makes\/([a-zA-Z0-9_-]+)\/models$/,
+    );
     const allowedOrigin = process.env.FRONTEND_ORIGIN;
     const origin = request.headers.origin;
 
@@ -23,14 +26,14 @@ const server = createServer(async (request, response) => {
         response.setHeader("Vary", "Origin");
     }
 
-    if (request.method !== "GET" || (!isSearchRequest && !isMakesRequest && !vehicleMatch)) {
+    if (request.method !== "GET" || (!isSearchRequest && !isMakesRequest && !vehicleMatch && !modelsMatch)) {
         sendJson(response, 404, { error: "Not found" });
         return;
     }
 
-    const apiName = isMakesRequest ? "CarSpecsAPI" : "CarVector API";
-    const apiBase = isMakesRequest ? process.env.CARSPECS_API_BASE_URL :process.env.CARVECTOR_API_BASE_URL;
-    const apiKey = isMakesRequest ? process.env.CARSPECS_API_KEY : process.env.CARVECTOR_API_KEY;
+    const apiName = isMakesRequest || modelsMatch ? "CarSpecsAPI" : "CarVector API";
+    const apiBase = isMakesRequest || modelsMatch ? process.env.CARSPECS_API_BASE_URL :process.env.CARVECTOR_API_BASE_URL;
+    const apiKey = isMakesRequest || modelsMatch ? process.env.CARSPECS_API_KEY : process.env.CARVECTOR_API_KEY;
 
     if (!apiBase || !apiKey) {
         sendJson(response, 500, { error: `Missing ${apiName} configuration` });
@@ -40,6 +43,8 @@ const server = createServer(async (request, response) => {
     try {
         const upstreamPath = isMakesRequest
             ? "/cars/makes"
+            : modelsMatch
+            ? `/cars/makes/${encodeURIComponent(modelsMatch[1])}/models`
             : vehicleMatch
             ? `/vehicles/${encodeURIComponent(vehicleMatch[1])}`
             : "/vehicles";
@@ -56,7 +61,7 @@ const server = createServer(async (request, response) => {
             }
         }
 
-        const headers = isMakesRequest
+        const headers = isMakesRequest || modelsMatch
             ? { "X-Api-Key": apiKey }
             : { Authorization: `Bearer ${apiKey}` };
         const upstreamResponse = await fetch(upstreamUrl, { headers });
