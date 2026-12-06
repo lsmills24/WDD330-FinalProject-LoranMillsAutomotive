@@ -5,21 +5,20 @@ loadHeaderFooter()
 const favoritesList = document.querySelector("#favorites-list");
 const statusElement = document.querySelector("#favorites-status");
 const emptyMessage = document.querySelector("#favorites-empty");
-const exportButton = document.querySelector("#export-favorites");
+const exportCsvButton = document.querySelector("#export-favorites-csv");
+const exportJsonButton = document.querySelector("#export-favorites-json");
 
-if (!favoritesList || !statusElement || !emptyMessage || !exportButton) {
+if (!favoritesList || !statusElement || !emptyMessage || !exportCsvButton || !exportJsonButton) {
     console.error("The Favorites page is missing required elements.");
 } else {
     favoritesList.addEventListener("click", (event) => {
-        if (
-            event.target instanceof Element &&
-            event.target.closest(".favorite-toggle__button")
-        ) {
+        if (event.target instanceof Element && event.target.closest(".favorite-toggle__button")) {
             renderFavorites();
         }
     });
 
-    exportButton.addEventListener("click", exportFavorites);
+    exportCsvButton.addEventListener("click", exportFavoritesAsCsv);
+    exportJsonButton.addEventListener("click", exportFavoritesAsJson);
     renderFavorites();
 }
 
@@ -31,17 +30,16 @@ function renderFavorites() {
         renderVehicleCards(favorites, favoritesList);
         favoritesList.hidden = isEmpty;
         emptyMessage.hidden = !isEmpty;
-        exportButton.disabled = isEmpty;
-        statusElement.textContent = isEmpty
-            ? ""
-            : `${favorites.length} favorite vehicle${favorites.length === 1 ? "" : "s"} saved.`;
+        exportCsvButton.disabled = isEmpty;
+        exportJsonButton.disabled = isEmpty;
+        statusElement.textContent = isEmpty ? "" : `${favorites.length} favorite vehicle${favorites.length === 1 ? "" : "s"} saved.`;
     } catch (error) {
         statusElement.textContent = "Unable to load saved favorites.";
         console.error("Failed to load favorites:", error);
     }
 }
 
-function exportFavorites() {
+function exportFavoritesAsCsv() {
     try {
         const favorites = getFavorites();
 
@@ -50,21 +48,86 @@ function exportFavorites() {
             return;
         }
 
-        const file = new Blob(
-            [JSON.stringify(favorites, null, 2)],
-            { type: "application/json" },
-        );
-        const downloadUrl = URL.createObjectURL(file);
-        const link = document.createElement("a");
+        const headers = [
+            "Vehicle ID",
+            "Year",
+            "Make",
+            "Model",
+            "Trim",
+            "Body Style",
+            "Engine Displacement (L)",
+            "Cylinders",
+            "Horsepower",
+            "Transmission",
+            "Drivetrain",
+            "Fuel Type",
+            "Details URL",
+        ];
 
-        link.href = downloadUrl;
-        link.download = "mills-automotive-favorites.json";
-        document.body.append(link);
-        link.click();
-        link.remove();
-        window.setTimeout(() => URL.revokeObjectURL(downloadUrl), 0);
+        const rows = favorites.map((vehicle) => [
+            vehicle.id,
+            vehicle.year,
+            vehicle.make,
+            vehicle.model,
+            vehicle.trim,
+            vehicle.body_class,
+            vehicle.displacement_l,
+            vehicle.cylinders,
+            vehicle.horsepower,
+            vehicle.transmission,
+            vehicle.drive_type,
+            vehicle.fuel_type,
+            new URL(`/vehicle/index.html?id=${encodeURIComponent(vehicle.id)}`, window.location.origin, ).href,
+        ]);
+
+        const csv = [headers, ...rows]
+            .map((row) => row.map(escapeCsvValue).join(","))
+            .join("\r\n");
+
+        downloadFile(
+            `\uFEFF${csv}`,
+            "mills-automotive-favorites.csv",
+            "text/csv;charset=utf-8",
+        );
     } catch (error) {
-        statusElement.textContent = "Unable to export favorites.";
-        console.error("Failed to export favorites:", error);
+        statusElement.textContent = "Unable to export favorites as CSV.";
+        console.error("Failed to export favorites as CSV:", error);
     }
+}
+
+function exportFavoritesAsJson() {
+    try {
+        const favorites = getFavorites();
+
+        if (favorites.length === 0) {
+            statusElement.textContent = "There are no favorites to export.";
+            return;
+        }
+
+        downloadFile(
+            JSON.stringify(favorites, null, 2),
+            "mills-automotive-favorites.json",
+            "application/json",
+        );
+    } catch (error) {
+        statusElement.textContent = "Unable to export favorites as JSON.";
+        console.error("Failed to export favorites as JSON:", error);
+    }
+}
+
+function escapeCsvValue(value) {
+    return `"${String(value ?? "").replace(/"/g, '""')}"`;
+}
+
+function downloadFile(content, filename, contentType) {
+    const file = new Blob([content], { type: contentType });
+    const downloadUrl = URL.createObjectURL(file);
+    const link = document.createElement("a");
+
+    link.href = downloadUrl;
+    link.download = filename;
+    document.body.append(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(downloadUrl), 0);
 }
