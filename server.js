@@ -12,12 +12,9 @@ const server = createServer(async (request, response) => {
     const requestUrl = new URL(request.url ?? "/", "http://localhost");
     const isSearchRequest = requestUrl.pathname === "/api/vehicles";
     const isMakesRequest = requestUrl.pathname === "/api/makes";
-    const vehicleMatch = requestUrl.pathname.match(
-        /^\/api\/vehicles\/([a-zA-Z0-9_-]+)$/,
-    );
-    const modelsMatch = requestUrl.pathname.match(
-        /^\/api\/makes\/([a-zA-Z0-9_-]+)\/models$/,
-    );
+    const vehicleMatch = requestUrl.pathname.match(/^\/api\/vehicles\/([a-zA-Z0-9_-]+)$/, );
+    const modelsMatch = requestUrl.pathname.match(/^\/api\/makes\/([a-zA-Z0-9_-]+)\/models$/, );
+    const vinMatch = requestUrl.pathname.match(/^\/api\/vin\/([A-HJ-NPR-Z0-9]{17})$/i, );
     const allowedOrigin = process.env.FRONTEND_ORIGIN;
     const origin = request.headers.origin;
 
@@ -26,8 +23,28 @@ const server = createServer(async (request, response) => {
         response.setHeader("Vary", "Origin");
     }
 
-    if (request.method !== "GET" || (!isSearchRequest && !isMakesRequest && !vehicleMatch && !modelsMatch)) {
+    if (request.method !== "GET" || (!isSearchRequest && !isMakesRequest && !vehicleMatch && !modelsMatch && !vinMatch)) {
         sendJson(response, 404, { error: "Not found" });
+        return;
+    }
+
+    if (vinMatch) {
+        try {
+            const upstreamUrl = new URL(
+                `https://vpic.nhtsa.dot.gov/api/vehicles/DecodeVinValuesExtended/${encodeURIComponent(vinMatch[1])}`,
+            );
+            upstreamUrl.searchParams.set("format", "json");
+
+            const upstreamResponse = await fetch(upstreamUrl);
+            response.writeHead(upstreamResponse.status, {
+                "content-type": upstreamResponse.headers.get("content-type")
+                    ?? "application/json; charset=utf-8",
+            });
+            response.end(await upstreamResponse.text());
+        } catch (error) {
+            console.error("NHTSA VIN proxy request failed:", error);
+            sendJson(response, 502, { error: "Unable to reach NHTSA VIN decoder" });
+        }
         return;
     }
 
