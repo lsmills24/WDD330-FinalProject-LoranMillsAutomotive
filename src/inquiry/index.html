@@ -13,11 +13,12 @@
     <main class="inquiry-page">
         <section class="inquiry-intro">
             <h1>Contact Mills Automotive</h1>
-            <p>Have a question about a vehicle? Fill out the form below.</p>
-            <p class="inquiry-notice">
-                This demo form checks your entries but does not send them.
-            </p>
+            <!-- <p>Have a question about a vehicle? Fill out the form below.</p> -->
+            <p class="inquiry-notice">Have a question about a vehicle? Fill out the form below.</p>
         </section>
+
+        <p id="inquiry-status" role="status" aria-live="polite"></p>
+
 
         <form id="inquiry-form" class="inquiry-form">
             <div class="form-field">
@@ -53,7 +54,6 @@
             <button type="submit">Validate inquiry</button>
         </form>
 
-        <p id="inquiry-status" role="status" aria-live="polite"></p>
     </main>
 
     <footer id="main-footer"></footer>

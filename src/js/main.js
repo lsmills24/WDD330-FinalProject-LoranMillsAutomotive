@@ -2,6 +2,12 @@ import ExternalServices from "./ExternalServices.mjs";
 import { loadHeaderFooter, renderVehicleCards } from "./utils.mjs";
 
 const externalServices = new ExternalServices();
+const featuredSearches = [
+    { make: "Toyota", model: "Tacoma", limit: 1 },
+    // { make: "GMC", model: "Sierra 1500", limit: 1 },
+    { make: "Ford", model: "Bronco", limit: 1 },
+    { make: "Honda", model: "Accord", limit: 1 },
+];
 
 loadHeaderFooter();
 
@@ -22,11 +28,12 @@ async function loadPopularVehicles(container) {
     statusElement.textContent = "Loading popular vehicles...";
 
     try {
-        const searchResults = await externalServices.searchVehicles({
-            make: "Toyota",
-            model: "Tacoma",
-            limit: 2
-        });
+        const searchResultGroups = await Promise.all(
+            featuredSearches.map((filters) =>
+                externalServices.searchVehicles(filters),
+            ),
+        );
+        const searchResults = searchResultGroups.flat();
 
         if (searchResults.length === 0) {
             statusElement.textContent = "No popular vehicles found.";

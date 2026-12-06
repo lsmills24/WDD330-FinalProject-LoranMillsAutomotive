@@ -12,7 +12,8 @@ if (!form || !status) {
 } else {
     form.addEventListener("submit", (event) => {
         event.preventDefault();
+        form.reset();
         status.textContent =
-            "Your entries are valid, but this demo did not send the inquiry.";
+            "Thank you for submitting an inquiry. We'll get back to you soon! (This is just a demo and is not actually sent)";
     });
 }

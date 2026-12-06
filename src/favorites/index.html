@@ -13,12 +13,15 @@
     <main class="favorites-page">
         <section class="favorites-intro">
             <h1>My Favorite Vehicles</h1>
-            <p>Saved vehicles stay in this browser and can be exported as JSON.</p>
+            <p>Saved vehicles stay in this browser. Export CSV for spreadsheets or JSON for data use.</p>
 
             <div class="favorites-controls">
                 <a href="/cat/make.html">Browse vehicles</a>
-                <button id="export-favorites" type="button" disabled>
-                    Export favorites as JSON
+                <button id="export-favorites-csv" type="button" disabled>
+                    Export CSV
+                </button>
+                <button id="export-favorites-json" class="favorites-controls__secondary" type="button" disabled>
+                    Export JSON
                 </button>
             </div>
         </section>
