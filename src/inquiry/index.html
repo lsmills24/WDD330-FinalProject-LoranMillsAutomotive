@@ -5,13 +5,55 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Mills Automotive</title>
     <link rel="stylesheet" href="/css/style.css">
-    <script type="module" src="/js/main.js"></script>
+    <script type="module" src="/js/inquiry.js"></script>
 </head>
 <body>
     <header id="main-header"></header>
 
-    <main class="divider">
-        <h1>Mills Automotive</h1>
+    <main class="inquiry-page">
+        <section class="inquiry-intro">
+            <h1>Contact Mills Automotive</h1>
+            <p>Have a question about a vehicle? Fill out the form below.</p>
+            <p class="inquiry-notice">
+                This demo form checks your entries but does not send them.
+            </p>
+        </section>
+
+        <form id="inquiry-form" class="inquiry-form">
+            <div class="form-field">
+                <label for="inquiry-name">Full name</label>
+                <input id="inquiry-name" name="name" type="text"
+                    autocomplete="name" minlength="2" required>
+            </div>
+
+            <div class="form-field">
+                <label for="inquiry-email">Email</label>
+                <input id="inquiry-email" name="email" type="email"
+                    autocomplete="email" required>
+            </div>
+
+            <div class="form-field">
+                <label for="inquiry-phone">Phone (optional)</label>
+                <input id="inquiry-phone" name="phone" type="tel"
+                    autocomplete="tel">
+            </div>
+
+            <div class="form-field">
+                <label for="inquiry-vehicle">Vehicle of interest (optional)</label>
+                <input id="inquiry-vehicle" name="vehicle" type="text"
+                    placeholder="Year, make, or model">
+            </div>
+
+            <div class="form-field form-field--full">
+                <label for="inquiry-message">How can we help?</label>
+                <textarea id="inquiry-message" name="message"
+                    rows="6" minlength="10" required></textarea>
+            </div>
+
+            <button type="submit">Validate inquiry</button>
+        </form>
+
+        <p id="inquiry-status" role="status" aria-live="polite"></p>
     </main>
 
     <footer id="main-footer"></footer>

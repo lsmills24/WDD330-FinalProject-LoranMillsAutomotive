@@ -73,4 +73,25 @@ export default class ExternalServices {
 
         return data.data;
     }
+
+    async getModels(makeId) {
+        const response = await fetch(
+            apiUrl(`/api/makes/${encodeURIComponent(makeId)}/models`),
+        );
+        const data = await response.json();
+
+        if (!response.ok) {
+            const apiError = data?.error;
+            const message = typeof apiError === "string"
+                ? apiError
+                : apiError?.message ?? `Vehicle models request failed (${response.status})`;
+            throw new Error(message);
+        }
+
+        if (data?.success !== true || !Array.isArray(data.data)) {
+            throw new Error("CarSpecsAPI returned an unexpected vehicle models response.");
+        }
+
+        return data.data;
+    }
 }
