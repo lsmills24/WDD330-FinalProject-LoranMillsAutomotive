@@ -1,3 +1,9 @@
+const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL ?? "").replace(/\/+$/, "");
+
+function apiUrl(path) {
+    return `${API_BASE_URL}${path}`;
+}
+
 export default class ExternalServices {
     async searchVehicles({ year, make, model, limit, offset } = {}) {
         const params = new URLSearchParams();
@@ -9,7 +15,9 @@ export default class ExternalServices {
         }
 
         const query = params.toString();
-        const response = await fetch(`/api/vehicles${query ? `?${query}` : ""}`,);
+        const response = await fetch(
+            apiUrl(`/api/vehicles${query ? `?${query}` : ""}`),
+        );
         const data = await response.json();
 
         if (!response.ok) {
@@ -26,7 +34,9 @@ export default class ExternalServices {
     }
 
     async getVehicle(id) {
-        const response = await fetch(`/api/vehicles/${encodeURIComponent(id)}`);
+        const response = await fetch(
+            apiUrl(`/api/vehicles/${encodeURIComponent(id)}`),
+        );
         const data = await response.json();
 
         if (!response.ok) {
@@ -46,7 +56,7 @@ export default class ExternalServices {
     }
 
     async getMakes() {
-        const response = await fetch("/api/makes");
+        const response = await fetch(apiUrl("/api/makes"));
         const data = await response.json();
 
         if (!response.ok) {

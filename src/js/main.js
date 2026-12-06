@@ -39,34 +39,7 @@ async function loadPopularVehicles(container) {
             ),
         );
 
-        const vehicleCards = vehicles.renderVehicleCards((vehicles, container) => {
-            const listItem = document.createElement("li");
-            const article = document.createElement("article");
-            const title = document.createElement("h3");
-            const detailsLink = document.createElement("a");
-
-            article.className = "vehicle-card";
-            detailsLink.className = "vehicle-card__link";
-            detailsLink.href = `/vehicle/index.html?id=${encodeURIComponent(vehicle.id)}`;
-
-            if (vehicle.image_url) {
-                const image = document.createElement("img");
-                image.className = "vehicle-card__image";
-                image.src = vehicle.image_url;
-                image.alt = `Illustration of ${vehicle.year} ${vehicle.make} ${vehicle.model}`;
-                image.loading = "lazy";
-                detailsLink.append(image);
-            }
-
-            title.className = "vehicle-card__title";
-            title.textContent = [vehicle.year, vehicle.make, vehicle.model].filter(Boolean).join(" ");
-            detailsLink.append(title);
-            article.append(detailsLink);
-            listItem.append(article);
-            return listItem;
-        });
-
-        container.replaceChildren(...vehicleCards);
+        renderVehicleCards(vehicles, container);
         statusElement.textContent = "";
     } catch (error) {
         statusElement.textContent = "Unable to load vehicles at this time.";

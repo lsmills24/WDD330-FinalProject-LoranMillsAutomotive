@@ -1,6 +1,6 @@
 import { createServer } from "node:http";
 
-const port = 3001;
+const port = Number(process.env.PORT) || 3001;
 const allowedParams = ["year", "make", "model", "limit", "offset"];
 
 function sendJson(response, status, data) {
@@ -15,6 +15,13 @@ const server = createServer(async (request, response) => {
     const vehicleMatch = requestUrl.pathname.match(
         /^\/api\/vehicles\/([a-zA-Z0-9_-]+)$/,
     );
+    const allowedOrigin = process.env.FRONTEND_ORIGIN;
+    const origin = request.headers.origin;
+
+    if (origin && origin === allowedOrigin) {
+        response.setHeader("Access-Control-Allow-Origin", origin);
+        response.setHeader("Vary", "Origin");
+    }
 
     if (request.method !== "GET" || (!isSearchRequest && !isMakesRequest && !vehicleMatch)) {
         sendJson(response, 404, { error: "Not found" });
