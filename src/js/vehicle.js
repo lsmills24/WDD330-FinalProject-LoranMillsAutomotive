@@ -1,5 +1,5 @@
 import ExternalServices from "./ExternalServices.mjs";
-import { loadHeaderFooter } from "./utils.mjs";
+import { loadHeaderFooter, createFavoriteToggle } from "./utils.mjs";
 
 const externalServices = new ExternalServices();
 const statusElement = document.querySelector("#vehicle-status");
@@ -43,6 +43,8 @@ function renderVehicle(vehicle) {
         image.loading = "lazy";
         content.push(image);
     }
+
+    content.push(createFavoriteToggle(vehicle));
 
     const specsTitle = document.createElement("h2");
     specsTitle.textContent = "Specifications";

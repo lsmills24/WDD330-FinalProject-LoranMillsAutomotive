@@ -5,13 +5,28 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Mills Automotive</title>
     <link rel="stylesheet" href="/css/style.css">
-    <script type="module" src="/js/main.js"></script>
+    <script type="module" src="/js/favorites.js"></script>
 </head>
 <body>
     <header id="main-header"></header>
 
-    <main class="divider">
-        <h1>Mills Automotive</h1>
+    <main class="favorites-page">
+        <section class="favorites-intro">
+            <h1>My Favorite Vehicles</h1>
+            <p>Saved vehicles stay in this browser and can be exported as JSON.</p>
+
+            <div class="favorites-controls">
+                <a href="/cat/make.html">Browse vehicles</a>
+                <button id="export-favorites" type="button" disabled>
+                    Export favorites as JSON
+                </button>
+            </div>
+        </section>
+
+        <p id="favorites-status" role="status" aria-live="polite"></p>
+        <p id="favorites-empty" hidden>You haven't saved any vehicles yet. Select a star on a vehicle card to add one.</p>
+
+        <ul id="favorites-list" class="vehicle-results__list" aria-label="Favorite vehicles"></ul>
     </main>
 
     <footer id="main-footer"></footer>

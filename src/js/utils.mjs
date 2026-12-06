@@ -1,4 +1,52 @@
+const FAVORITES_STORAGE_KEY = "mills-automotive-favorites";
 
+export function getFavorites() {
+    const savedFavorites = localStorage.getItem(FAVORITES_STORAGE_KEY);
+
+    if (!savedFavorites) {
+        return [];
+    }
+
+    const favorites = JSON.parse(savedFavorites);
+
+    if (!Array.isArray(favorites)) {
+        throw new Error("Saved favorites data is not a list.");
+    }
+
+    return favorites;
+}
+
+export function isFavorite(vehicleId) {
+    return getFavorites().some(
+        (vehicle) => String(vehicle.id) === String(vehicleId),
+    );
+}
+
+export function addFavorite(vehicle) {
+    if (!vehicle || vehicle.id === undefined || vehicle.id === null) {
+        throw new Error("Cannot favorite a vehicle without an ID.");
+    }
+
+    const favorites = getFavorites();
+    const alreadySaved = favorites.some(
+        (savedVehicle) => String(savedVehicle.id) === String(vehicle.id),
+    );
+
+    if (alreadySaved) {
+        return;
+    }
+
+    favorites.push(vehicle);
+    localStorage.setItem(FAVORITES_STORAGE_KEY, JSON.stringify(favorites));
+}
+
+export function removeFavorite(vehicleId) {
+    const favorites = getFavorites().filter(
+        (vehicle) => String(vehicle.id) !== String(vehicleId),
+    );
+
+    localStorage.setItem(FAVORITES_STORAGE_KEY, JSON.stringify(favorites));
+}
 
 export function renderListWithTemplate(template, parentElement, list, position = "afterbegin", clear = false) {
   const htmlStrings = list.map(template);
@@ -45,14 +93,74 @@ export async function loadHeaderFooter() {
     renderWithTemplate(footerTemplate, footerElement);
 }
 
+export function createFavoriteToggle(vehicle, { compact = false } = {}) {
+    const wrapper = document.createElement("div");
+    wrapper.className = compact
+        ? "favorite-toggle favorite-toggle--compact"
+        : "favorite-toggle";
+
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "favorite-toggle__button";
+
+    const status = document.createElement("span");
+    status.className = "favorite-toggle__status";
+    status.setAttribute("role", "status");
+
+    const vehicleName = [vehicle.year, vehicle.make, vehicle.model]
+        .filter(Boolean)
+        .join(" ");
+
+    function updateButton(saved) {
+        button.textContent = compact
+            ? saved ? "★" : "☆"
+            : saved ? "★ Remove from Favorites" : "☆ Add to Favorites";
+
+        button.setAttribute(
+            "aria-label",
+            `${saved ? "Remove" : "Add"} ${vehicleName} ${saved ? "from" : "to"} favorites`,
+        );
+        button.setAttribute("aria-pressed", String(saved));
+    }
+
+    try {
+        updateButton(isFavorite(vehicle.id));
+    } catch (error) {
+        button.disabled = true;
+        status.textContent = "Unable to read favorites from this browser.";
+        console.error("Failed to read favorites:", error);
+    }
+
+    button.addEventListener("click", () => {
+        try {
+            const saved = isFavorite(vehicle.id);
+
+            if (saved) {
+                removeFavorite(vehicle.id);
+            } else {
+                addFavorite(vehicle);
+            }
+
+            updateButton(!saved);
+            status.textContent = "";
+        } catch (error) {
+            status.textContent = "Unable to update favorites.";
+            console.error("Failed to update favorites:", error);
+        }
+    });
+
+    wrapper.append(button, status);
+    return wrapper;
+}
+
 export function renderVehicleCards(vehicles, listElement) {
     if (!listElement) {
-        throw new Error("Cannot render vehicle cards: target list element not found in the DOM.");
+        throw new Error("Cannot render vehicle cards: target list element not found.");
     }
 
     const cards = vehicles.map((vehicle) => {
-        if (!vehicle || !vehicle.id) {
-            throw new Error("Invalid vehicle data: missing 'id' property.");
+        if (!vehicle || vehicle.id === undefined || vehicle.id === null) {
+            throw new Error("Invalid vehicle data: missing vehicle ID.");
         }
 
         const listItem = document.createElement("li");
@@ -74,9 +182,12 @@ export function renderVehicleCards(vehicles, listElement) {
         }
 
         title.className = "vehicle-card__title";
-        title.textContent = [vehicle.year, vehicle.make, vehicle.model].filter(Boolean).join(" ");
+        title.textContent = [vehicle.year, vehicle.make, vehicle.model]
+            .filter(Boolean)
+            .join(" ");
         link.append(title);
-        article.append(link);
+
+        article.append(link, createFavoriteToggle(vehicle, { compact: true }));
         listItem.append(article);
         return listItem;
     });
