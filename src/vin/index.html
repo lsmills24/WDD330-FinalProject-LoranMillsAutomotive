@@ -5,13 +5,29 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Mills Automotive</title>
     <link rel="stylesheet" href="/css/style.css">
-    <script type="module" src="/js/main.js"></script>
+    <script type="module" src="/js/vin.js"></script>
 </head>
 <body>
     <header id="main-header"></header>
 
-    <main class="divider">
-        <h1>Mills Automotive</h1>
+    <main class="vin-page">
+        <section class="vin-intro">
+            <h1>VIN Decoder</h1>
+            <p>Enter a 17-character VIN to view available vehicle information.</p>
+
+            <form id="vin-form" class="vin-form">
+                <label for="vin-input">Vehicle Identification Number (VIN)</label>
+                <input id="vin-input" name="vin" type="text" minlength="17" maxlength="17" pattern="[A-HJ-NPR-Z0-9]{17}" autocomplete="off" autocapitalize="characters" spellcheck="false" required>
+                <button id="vin-decode-button" type="submit">Decode VIN</button>
+            </form>
+        </section>
+
+        <p id="vin-status" role="status" aria-live="polite"></p>
+
+        <section id="vin-result-section" class="vin-results" aria-labelledby="vin-results-title" hidden>
+            <h2 id="vin-results-title">Decoded Vehicle Information</h2>
+            <dl id="vin-result-list" class="vin-results__list"></dl>
+        </section>
     </main>
 
     <footer id="main-footer"></footer>

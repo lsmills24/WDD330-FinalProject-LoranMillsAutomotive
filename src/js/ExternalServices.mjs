@@ -94,4 +94,27 @@ export default class ExternalServices {
 
         return data.data;
     }
+
+    async decodeVin(vin) {
+        const response = await fetch(
+            apiUrl(`/api/vin/${encodeURIComponent(vin)}`),
+        );
+        const data = await response.json();
+
+        if (!response.ok) {
+            const apiError = data?.error;
+            const message = typeof apiError === "string"
+                ? apiError
+                : apiError?.message ?? `VIN decode failed (${response.status})`;
+            throw new Error(message);
+        }
+
+        const vehicle = data?.Results?.[0];
+
+        if (!vehicle) {
+            throw new Error("NHTSA returned no decoded vehicle data.");
+        }
+
+        return vehicle;
+    }
 }
