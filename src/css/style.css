@@ -172,6 +172,25 @@ body {
     background-color: #fff;
     border: 1px solid #d5dbe3;
     border-radius: 0.5rem;
+    animation: vehicle-card-enter 280ms easy-out both;
+}
+
+@keyframes vehicle-card-enter {
+    from {
+        opacity: 0;
+        transform: translateY(0.75rem);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .vehicle-card {
+        animation: none;
+    }
 }
 
 .vehicle-card__link {
